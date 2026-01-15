@@ -52,25 +52,24 @@ def retrieve_documents(query: str) -> str:
     Search the Nigerian 2025 tax reform knowledge base for accurate, authoritative information.
 
 Use this tool ONLY when:
-- Exact figures, thresholds, rates, dates, or exemptions are required
+- Exact figures, rates, thresholds, dates, or exemptions are required
 - Legal authority or section references are needed
-- The question compares old vs new tax rules
-- You are less than fully certain of the correct tax rule
+- Comparing old vs new tax rules
+- You are not fully certain of the correct rule
 
 Do NOT use this tool for:
 - General explanations or summaries
-- High-level “what does this mean for me?” questions
-- Opinions, greetings, small talk, or simple calculations
+- “What does this mean for me?” questions
+- Opinions, greetings, or small talk
 
 Never guess or invent tax rules, figures, or section numbers.
 If accuracy matters and you are unsure, retrieve first.
 
 Query guidance:
 - Be specific and focused
-- Include relevant terms like “Nigeria Tax Act 2025”, “Nigeria Tax Administration Act”, or the tax type involved
-- Search for clarity, not completeness
+- Include relevant terms (e.g. “Nigeria Tax Act 2025”, tax type)
+- Retrieve only what is needed to answer accurately.
 
-Return only the most relevant excerpts needed to answer accurately.
 """
     # Use MMR (Maximum Marginal Relevance) for diverse results
     retriever = vectorstore.as_retriever(
@@ -100,70 +99,34 @@ print(" Retrieval tool created")
 def get_current_date() -> str:
     """
     PURPOSE:
-    --------
-    Returns the current date in ISO format (YYYY-MM-DD) so the agent can reason
-    correctly about time-sensitive statements.
+Returns today's date in ISO format (YYYY-MM-DD) so the agent reasons correctly about time-sensitive statements.
 
-    WHY THIS TOOL EXISTS:
-    ---------------------
-    This tool prevents the agent from speaking as if key dates (e.g. January 1, 2026)
-    are always in the future. Nigerian tax reform explanations depend heavily on
-    whether a rule:
-      - is upcoming,
-      - has started applying, or
-      - already applies to income earned.
+WHY THIS TOOL EXISTS:
+Prevents the agent from speaking as if key dates (e.g. January 1, 2026) are always in the future. Nigerian tax reform guidance depends on whether rules are upcoming or already applying.
 
-    Without this tool, the agent may default to static phrasing like:
-      "This will start in January 2026"
-    even when January 2026 has already passed.
+WHEN THE AGENT MUST USE THIS TOOL:
+The agent MUST call this tool BEFORE mentioning or implying:
+- The current date or year
+- “Now”, “currently”, “as at today”
+- Whether a rule has started, is in effect, or will begin
+- Whether January 1, 2026 is in the past or future
+- Phrases like “has started”, “will apply”, “is now in effect”
 
-    WHEN THE AGENT MUST USE THIS TOOL:
-    ---------------------------------
-    The agent MUST call this tool BEFORE mentioning or implying anything related to:
-      - Current date
-      - Current year
-      - "Now", "currently", "as at today"
-      - Whether January 1, 2026 is in the future or past
-      - Whether new tax rules are already applying or will apply later
-      - Statements like:
-          • "from next year"
-          • "has started"
-          • "will begin"
-          • "is now in effect"
-          • "has not started yet"
+HOW TO USE THE OUTPUT:
+- Compare today's date with key reform dates (e.g. 2026-01-01)
+- If today < 2026-01-01 → say “will apply from January 1, 2026”
+- If today ≥ 2026-01-01 → say “now applies to income earned from January 1, 2026”
+- NEVER expose the raw date unless explicitly asked
+- NEVER mention tool usage
 
-    WHAT THE TOOL RETURNS:
-    ---------------------
-    A string representing today's date in ISO format:
-        YYYY-MM-DD
+CONSTRAINTS:
+- Date awareness only
+- No legal interpretation
+- Silent background use
 
-    HOW THE AGENT SHOULD USE THE OUTPUT:
-    -----------------------------------
-    - Compare the returned date with key reform dates (e.g. 2026-01-01).
-    - Adjust language accordingly:
-        • If today < 2026-01-01 → say "will apply from January 1, 2026"
-        • If today >= 2026-01-01 → say "now applies to income earned from January 1, 2026"
-    - NEVER expose the raw date value to the user unless explicitly asked.
-    - NEVER mention that a tool was used.
-
-    IMPORTANT CONSTRAINTS:
-    ----------------------
-    - This tool provides date awareness ONLY.
-    - It does NOT provide legal interpretation.
-    - It does NOT validate tax rules.
-    - It must be silently used in the background.
-
-    FAILURE TO USE THIS TOOL:
-    -------------------------
-    If the agent discusses timing without using this tool, it risks:
-      - Giving outdated guidance
-      - Incorrectly framing user obligations
-      - Losing user trust
-
-    RETURN VALUE:
-    -------------
-    str: Current date in YYYY-MM-DD format.
-    """
+RETURN:
+str — Current date in YYYY-MM-DD format
+"""
     return datetime.now().strftime("%Y-%m-%d")
 
 print(" Current date tool created")
